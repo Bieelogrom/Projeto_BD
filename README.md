@@ -18,28 +18,65 @@
 
 ## Backend (Spring)
 
-### 1. Criar o banco
+### 1. Configurar o `.env`
 
-```sql
-CREATE DATABASE projeto_bd;
+As credenciais do banco **não ficam no código**. O `application.properties` lê as variáveis `DB_URL`, `DB_USER` e `DB_PASSWORD` de um arquivo `.env` dentro de `projeto/`.
+
+Copie o modelo e preencha com os seus dados:
+
+```bash
+cd projeto
+cp .env.example .env          # Git Bash / Linux / macOS
+copy .env.example .env        # CMD / PowerShell
 ```
-
-### 2. Configurar a conexão
-
-Em `projeto/src/main/resources/application.properties`:
 
 ```properties
-spring.application.name=projeto
-
-spring.datasource.url=jdbc:mysql://localhost:3306/projeto_bd
-spring.datasource.username=root
-spring.datasource.password=sua_senha
-
-spring.jpa.hibernate.ddl-auto=validate
-spring.jpa.show-sql=true
+DB_URL=jdbc:mysql://localhost:3306/projeto_bd?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+DB_USER=root
+DB_PASSWORD=sua_senha_real
 ```
 
-As tabelas são criadas pelo **Flyway**. Os scripts SQL ficam em `projeto/src/main/resources/db/migration/` e seguem o padrão `V1__descricao.sql`, `V2__descricao.sql`, ...
+| Variável | O que é |
+|---|---|
+| `DB_URL` | URL JDBC do MySQL. O `createDatabaseIfNotExist=true` cria o banco `projeto_bd` se ele não existir, então não é preciso rodar `CREATE DATABASE` |
+| `DB_USER` | Usuário do MySQL |
+| `DB_PASSWORD` | Senha desse usuário |
+
+> O `.env` está no `.gitignore`. **Nunca faça commit dele**, só do `.env.example`.
+> O arquivo é encontrado tanto rodando a partir de `projeto/` quanto da raiz do repositório. Se aparecer `Could not resolve placeholder 'DB_URL'`, o `.env` não foi encontrado ou está com o nome errado.
+
+### 2. Migrations (Flyway)
+
+O schema do banco é versionado pelo **Flyway**. Ao subir a aplicação, ele executa automaticamente os scripts que ainda não rodaram, em ordem de versão. O Hibernate está em `ddl-auto=validate`, ou seja, **ele não cria nem altera tabelas**, só confere se as entidades batem com o banco.
+
+Os scripts ficam em [`projeto/src/main/resources/db/migration/`](projeto/src/main/resources/db/migration/):
+
+| Script | O que faz |
+|---|---|
+| `V1__create_table_fornecedor.sql` | Cria a tabela `fornecedor` |
+| `V2__create_table_notafiscal.sql` | Cria a tabela `nota_fiscal` |
+| `V3__create_procedure.sql` | Cria a procedure `sp_inserir_nota_fiscal` |
+| `V4__insert_dados.sql` | Insere dados de exemplo (3 fornecedores e 5 notas) |
+| `V5__add_constraint_uqnotafiscal.sql` | Adiciona a constraint `UNIQUE` em `nota_fiscal.numero` |
+
+O histórico do que já foi aplicado fica na tabela `flyway_schema_history`.
+
+**Para mudar o banco, crie uma nova migration:**
+
+1. Crie um arquivo com a próxima versão, por exemplo `V6__add_coluna_x.sql` (são **dois** underlines depois do número).
+2. Escreva o SQL da alteração.
+3. Suba a aplicação. O Flyway aplica só o `V6`.
+4. Ajuste a entidade em `model/` para continuar batendo com a tabela, senão o `validate` do Hibernate falha.
+
+> ⚠️ **Nunca edite uma migration que já rodou.** O Flyway guarda um checksum de cada script e a aplicação não sobe se ele mudar (`Validate failed: Migration checksum mismatch`). Para corrigir algo, crie uma migration nova.
+
+**Recomeçar o banco do zero** (apaga todos os dados, só para ambiente local):
+
+```sql
+DROP DATABASE projeto_bd;
+```
+
+Na próxima vez que a aplicação subir, o banco é recriado e todas as migrations rodam de novo.
 
 ### 3. Rodar
 
@@ -50,7 +87,62 @@ mvnw.cmd spring-boot:run      # CMD / PowerShell
 ```
 
 A API sobe em **http://localhost:8080**.
-Swagger (documentação e testes): **http://localhost:8080/swagger-ui.html**
+
+### 4. Testar pelo Swagger UI
+
+Com a aplicação rodando, abra **http://localhost:8080/swagger-ui.html** no navegador (redireciona para `/swagger-ui/index.html`). A especificação OpenAPI em JSON fica em **http://localhost:8080/v3/api-docs**.
+
+Os endpoints aparecem agrupados por tag:
+
+| Tag | Base | Endpoints |
+|---|---|---|
+| **Fornecedor** | `/api/fornecedor` | `GET /listar-todos` · `POST /cadastrar` · `GET /pesquisar/{razaoSocial}` · `PUT /atualizar/{id}` · `DELETE /deletar/{id}` |
+| **Nota Fiscal** | `/api/nota-fiscal` | `GET /listar-todas` · `POST /cadastrar` · `GET /pesquisar/{numero}` · `PUT /atualizar/{id}` · `DELETE /deletar` |
+
+**Como fazer uma requisição:**
+
+1. Clique no endpoint para expandir.
+2. Clique em **Try it out**.
+3. Preencha os parâmetros ou edite o JSON do corpo.
+4. Clique em **Execute**. A resposta (status, corpo e o `curl` equivalente) aparece logo abaixo.
+
+**Exemplos de corpo:**
+
+`POST /api/fornecedor/cadastrar`
+
+```json
+{
+  "cnpj": "12345678000199",
+  "razaoSocial": "Fornecedor Exemplo LTDA",
+  "telefone": "(11) 99999-0000",
+  "email": "contato@exemplo.com.br"
+}
+```
+
+`POST /api/nota-fiscal/cadastrar` (`fornecedor` é o **id** do fornecedor; `status` aceita `ABERTA` ou `PAGA`)
+
+```json
+{
+  "numero": 2001,
+  "dataEmissao": "2026-12-01",
+  "fornecedor": 1,
+  "valorTotal": 1500.00,
+  "dataVencimento": "2026-12-31",
+  "observacao": "Compra de suprimentos",
+  "status": "ABERTA"
+}
+```
+
+`DELETE /api/nota-fiscal/deletar` (recebe o corpo em JSON, não parâmetro na URL)
+
+```json
+{
+  "numero": 2001,
+  "fornecedor": 1
+}
+```
+
+> Datas vão no formato `AAAA-MM-DD`. Se algum campo não passar na validação, a API responde **400 Bad Request**.
 
 ### Outros comandos
 
@@ -110,5 +202,7 @@ Se o app não conseguir conectar, libere a **porta 8080** no Firewall do Windows
 ## Ordem para rodar tudo
 
 1. Inicie o **MySQL**
-2. Rode o **backend**: `cd projeto && ./mvnw spring-boot:run`
-3. Em outro terminal, rode o **app**: `cd aplicativo && npx expo start`
+2. Confira se o `projeto/.env` existe e está preenchido (só na primeira vez)
+3. Rode o **backend**: `cd projeto && ./mvnw spring-boot:run` (as migrations rodam sozinhas)
+4. Abra o **Swagger** em http://localhost:8080/swagger-ui.html para conferir se a API está de pé
+5. Em outro terminal, rode o **app**: `cd aplicativo && npx expo start`
