@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 
 @RestController 
-@RequestMapping ("/api/fornecedor")
+@RequestMapping("/api/fornecedor")
 public class FornecedorController {
     private final FornecedorService service;
 

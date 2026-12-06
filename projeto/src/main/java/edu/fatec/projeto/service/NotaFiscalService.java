@@ -1,0 +1,13 @@
+package edu.fatec.projeto.service;
+
+import java.util.List;
+
+import edu.fatec.projeto.dto.CadastrarNotaFiscalDTO;
+import edu.fatec.projeto.model.NotaFiscal;
+
+public interface NotaFiscalService {
+    List<NotaFiscal> listarTodos();
+    void cadastrar(CadastrarNotaFiscalDTO dto);
+    NotaFiscal pesquisar(Integer numero);
+    void deletar(Integer numero, Integer fornecedor);
+}

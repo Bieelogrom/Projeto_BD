@@ -1,0 +1,32 @@
+package edu.fatec.projeto.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import edu.fatec.projeto.dto.CadastrarNotaFiscalDTO;
+import edu.fatec.projeto.model.NotaFiscal;
+import jakarta.transaction.Transactional;
+
+public interface NotaFiscalRepository extends JpaRepository<NotaFiscal, Integer> {
+    @Query(value = "SELECT * FROM nota_fiscal ORDER BY numero, id_fornecedor", nativeQuery = true)
+    List<NotaFiscal> listarTodos();
+
+
+    @Modifying
+    @Transactional 
+    @Query(value = """
+        CALL sp_inserir_nota_fiscal(
+            :#{#dto.numero()},
+            :#{#dto.dataEmissao()},
+            :#{#dto.fornecedor()},
+            :#{#dto.valorTotal()},
+            :#{#dto.dataVencimento()},
+            :#{#dto.observacao()}
+        )
+    """, nativeQuery = true)
+    void cadastrar(@Param("dto") CadastrarNotaFiscalDTO dto);
+}
