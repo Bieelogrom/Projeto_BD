@@ -32,4 +32,9 @@ public interface NotaFiscalRepository extends JpaRepository<NotaFiscal, Integer>
 
     @Query(value = "SELECT * FROM nota_fiscal WHERE numero = :numero", nativeQuery = true)
     NotaFiscal pesquisar(@Param("numero") Integer numero);
+
+    @Modifying 
+    @Transactional 
+    @Query(value = "DELETE FROM nota_fiscal WHERE numero = :numero and id_fornecedor = :fornecedor", nativeQuery = true)
+    void deletar(Integer numero, Integer fornecedor);
 }

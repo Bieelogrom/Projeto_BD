@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import edu.fatec.projeto.dto.CadastrarNotaFiscalDTO;
+import edu.fatec.projeto.dto.DeletarNotaFiscalDTO;
 import edu.fatec.projeto.model.NotaFiscal;
 import edu.fatec.projeto.repository.NotaFiscalRepository;
 import edu.fatec.projeto.service.NotaFiscalService;
@@ -35,8 +36,8 @@ public class NotaFiscalServiceImpl implements NotaFiscalService{
     }
 
     @Override
-    public void deletar(Integer numero, Integer fornecedor) {
-
+    public void deletar(DeletarNotaFiscalDTO dto) {
+        repository.deletar(dto.numero(), dto.fornecedor());
     }
     
 }

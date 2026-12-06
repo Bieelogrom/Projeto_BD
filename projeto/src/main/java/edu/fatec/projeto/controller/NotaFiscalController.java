@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import edu.fatec.projeto.dto.CadastrarNotaFiscalDTO;
+import edu.fatec.projeto.dto.DeletarNotaFiscalDTO;
 import edu.fatec.projeto.model.NotaFiscal;
 import edu.fatec.projeto.service.NotaFiscalService;
 import jakarta.validation.Valid;
@@ -13,6 +14,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,6 +43,12 @@ public class NotaFiscalController {
     public ResponseEntity<NotaFiscal> pesquisar(@PathVariable Integer numero) {
         NotaFiscal nf = service.pesquisar(numero);
         return ResponseEntity.ok(nf);
+    }
+
+    @DeleteMapping("/deletar")
+    public ResponseEntity<Void> deletarNotaFiscal(@Valid @RequestBody DeletarNotaFiscalDTO dto){
+        service.deletar(dto);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
     
 }
