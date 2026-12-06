@@ -29,4 +29,7 @@ public interface NotaFiscalRepository extends JpaRepository<NotaFiscal, Integer>
         )
     """, nativeQuery = true)
     void cadastrar(@Param("dto") CadastrarNotaFiscalDTO dto);
+
+    @Query(value = "SELECT * FROM nota_fiscal WHERE numero = :numero", nativeQuery = true)
+    NotaFiscal pesquisar(@Param("numero") Integer numero);
 }

@@ -1,6 +1,9 @@
 package edu.fatec.projeto.service.impl;
 
+import java.sql.SQLException;
 import java.util.List;
+
+import org.springframework.stereotype.Service;
 
 import edu.fatec.projeto.dto.CadastrarNotaFiscalDTO;
 import edu.fatec.projeto.model.NotaFiscal;
@@ -8,6 +11,7 @@ import edu.fatec.projeto.repository.NotaFiscalRepository;
 import edu.fatec.projeto.service.NotaFiscalService;
 import lombok.AllArgsConstructor;
 
+@Service 
 @AllArgsConstructor 
 public class NotaFiscalServiceImpl implements NotaFiscalService{
 
@@ -21,20 +25,18 @@ public class NotaFiscalServiceImpl implements NotaFiscalService{
 
     @Override
     public void cadastrar(CadastrarNotaFiscalDTO dto) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'cadastrar'");
+        repository.cadastrar(dto);
     }
 
     @Override
     public NotaFiscal pesquisar(Integer numero) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'pesquisar'");
+        NotaFiscal nf = repository.pesquisar(numero);
+        return nf;
     }
 
     @Override
     public void deletar(Integer numero, Integer fornecedor) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deletar'");
+
     }
     
 }
