@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import edu.fatec.projeto.dto.AtualizarNotaFiscalDTO;
 import edu.fatec.projeto.dto.CadastrarNotaFiscalDTO;
 import edu.fatec.projeto.model.NotaFiscal;
 import jakarta.transaction.Transactional;
@@ -37,4 +38,19 @@ public interface NotaFiscalRepository extends JpaRepository<NotaFiscal, Integer>
     @Transactional 
     @Query(value = "DELETE FROM nota_fiscal WHERE numero = :numero and id_fornecedor = :fornecedor", nativeQuery = true)
     void deletar(Integer numero, Integer fornecedor);
+
+    @Modifying 
+    @Transactional 
+    @Query(value = """
+        UPDATE nota_fiscal SET
+        numero          = COALESCE(:#{#dto.numero()},         numero),
+        data_emissao    = COALESCE(:#{#dto.dataEmissao()},    data_emissao),
+        id_fornecedor   = COALESCE(:#{#dto.fornecedor()},     id_fornecedor),
+        valor_total     = COALESCE(:#{#dto.valorTotal()},     valor_total),
+        data_vencimento = COALESCE(:#{#dto.dataVencimento()}, data_vencimento),
+        observacao      = COALESCE(:#{#dto.observacao()},     observacao),
+        status          = COALESCE(:#{#dto.status()?.name()}, status)
+        WHERE id = :#{#dto.id()}
+        """, nativeQuery = true)
+    void atualizar(AtualizarNotaFiscalDTO dto);
 }
