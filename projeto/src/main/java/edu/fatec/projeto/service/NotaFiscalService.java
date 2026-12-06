@@ -12,5 +12,5 @@ public interface NotaFiscalService {
     void cadastrar(CadastrarNotaFiscalDTO dto);
     NotaFiscal pesquisar(Integer numero);
     void deletar(DeletarNotaFiscalDTO dto);
-    void atualizar(AtualizarNotaFiscalDTO dto);
+    void atualizar(Integer id, AtualizarNotaFiscalDTO dto);
 }

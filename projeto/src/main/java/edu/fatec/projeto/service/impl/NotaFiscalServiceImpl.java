@@ -42,8 +42,8 @@ public class NotaFiscalServiceImpl implements NotaFiscalService{
     }
 
     @Override
-    public void atualizar(AtualizarNotaFiscalDTO dto) {
-        repository.atualizar(dto);
+    public void atualizar(Integer id, AtualizarNotaFiscalDTO dto) {
+        repository.atualizar(id, dto);
     }
     
 }

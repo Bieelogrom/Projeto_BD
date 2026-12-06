@@ -50,7 +50,7 @@ public interface NotaFiscalRepository extends JpaRepository<NotaFiscal, Integer>
         data_vencimento = COALESCE(:#{#dto.dataVencimento()}, data_vencimento),
         observacao      = COALESCE(:#{#dto.observacao()},     observacao),
         status          = COALESCE(:#{#dto.status()?.name()}, status)
-        WHERE id = :#{#dto.id()}
+        WHERE id = :id
         """, nativeQuery = true)
-    void atualizar(AtualizarNotaFiscalDTO dto);
+    void atualizar(Integer id, AtualizarNotaFiscalDTO dto);
 }

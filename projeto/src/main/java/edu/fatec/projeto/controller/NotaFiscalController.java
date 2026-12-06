@@ -3,6 +3,7 @@ package edu.fatec.projeto.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import edu.fatec.projeto.dto.AtualizarNotaFiscalDTO;
 import edu.fatec.projeto.dto.CadastrarNotaFiscalDTO;
 import edu.fatec.projeto.dto.DeletarNotaFiscalDTO;
 import edu.fatec.projeto.model.NotaFiscal;
@@ -24,6 +25,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 
 @Tag(name = "Nota Fiscal", description = "Operações sobre notas fiscais")
@@ -71,6 +74,12 @@ public class NotaFiscalController {
     @DeleteMapping("/deletar")
     public ResponseEntity<Void> deletarNotaFiscal(@Valid @RequestBody DeletarNotaFiscalDTO dto){
         service.deletar(dto);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+    }
+
+    @PutMapping("/atualizar/{id}")
+    public ResponseEntity<Void> atualizarNotaFiscal(@PathVariable Integer id, @RequestBody AtualizarNotaFiscalDTO dto) {
+        service.atualizar(id, dto);
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
     
