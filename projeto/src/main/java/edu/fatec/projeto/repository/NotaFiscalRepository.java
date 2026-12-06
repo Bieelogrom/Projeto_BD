@@ -32,12 +32,12 @@ public interface NotaFiscalRepository extends JpaRepository<NotaFiscal, Integer>
     void cadastrar(@Param("dto") CadastrarNotaFiscalDTO dto);
 
     @Query(value = "SELECT * FROM nota_fiscal WHERE numero = :numero", nativeQuery = true)
-    NotaFiscal pesquisar(@Param("numero") Integer numero);
+    List<NotaFiscal> pesquisar(@Param("numero") Integer numero);
 
     @Modifying 
     @Transactional 
     @Query(value = "DELETE FROM nota_fiscal WHERE numero = :numero and id_fornecedor = :fornecedor", nativeQuery = true)
-    void deletar(Integer numero, Integer fornecedor);
+    void deletar(@Param("numero") Integer numero, @Param("fornecedor") Integer fornecedor);
 
     @Modifying 
     @Transactional 
@@ -52,5 +52,5 @@ public interface NotaFiscalRepository extends JpaRepository<NotaFiscal, Integer>
         status          = COALESCE(:#{#dto.status()?.name()}, status)
         WHERE id = :id
         """, nativeQuery = true)
-    void atualizar(Integer id, AtualizarNotaFiscalDTO dto);
+    void atualizar(@Param("id") Integer id, @Param("dto") AtualizarNotaFiscalDTO dto);
 }

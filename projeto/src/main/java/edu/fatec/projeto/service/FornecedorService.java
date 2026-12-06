@@ -9,7 +9,7 @@ import edu.fatec.projeto.model.Fornecedor;
 public interface FornecedorService {
     List<Fornecedor> listarTodos();
     void cadastrar(CadastrarFornecedorDTO dto);
-    Fornecedor pesquisar(String razaoSocial);
+    List<Fornecedor> pesquisar(String razaoSocial);
     void deletar(Integer id);
     void atualizar(Integer id, AtualizarFornecedorDTO dto);
 }

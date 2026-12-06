@@ -29,6 +29,9 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, Integer>
     """, nativeQuery = true)
     void cadastrar(@Param("dto") CadastrarFornecedorDTO dto);
 
+    @Query(value = "SELECT COUNT(*) FROM nota_fiscal WHERE id_fornecedor = :id", nativeQuery = true)
+    long contarNotasPorFornecedor(@Param("id") Integer id);
+
     @Modifying 
     @Transactional 
     @Query(value = """
@@ -39,7 +42,7 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, Integer>
     @Query(value = """
             SELECT * FROM fornecedor WHERE razao_social LIKE CONCAT('%', :razaoSocial,'%')
         """, nativeQuery = true)
-    Fornecedor pesquisar(@Param("razaoSocial") String razao_social);
+    List<Fornecedor> pesquisar(@Param("razaoSocial") String razao_social);
 
     @Modifying 
     @Transactional 
@@ -49,6 +52,7 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, Integer>
         razao_social = COALESCE(:#{#dto.razaoSocial()}, razao_social),
         telefone = COALESCE(:#{#dto.telefone()}, telefone),
         email = COALESCE(:#{#dto.email()}, email)
+        WHERE id = :id
     """, nativeQuery = true)
     void atualizar(@Param("id") Integer id, @Param("dto") AtualizarFornecedorDTO dto);
 }

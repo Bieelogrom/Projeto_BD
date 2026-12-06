@@ -24,6 +24,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Nota já cadastrada para este fornecedor';
     END IF;
 
-    INSERT INTO nota_fiscal (numero, data_emissao, id_fornecedor, valor_total, data_vencimento, observacao)
-    VALUES (p_numero, p_data_emissao, p_id_fornecedor, p_valor_total, p_data_vencimento, p_observacao);
+    INSERT INTO nota_fiscal (numero, data_emissao, id_fornecedor, valor_total, data_vencimento, observacao, status)
+    VALUES (p_numero, p_data_emissao, p_id_fornecedor, p_valor_total, p_data_vencimento, p_observacao, 'ABERTA');
 END;

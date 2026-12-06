@@ -9,12 +9,14 @@ import edu.fatec.projeto.dto.CadastrarFornecedorDTO;
 import edu.fatec.projeto.model.Fornecedor;
 import edu.fatec.projeto.repository.FornecedorRepository;
 import edu.fatec.projeto.service.FornecedorService;
-import lombok.AllArgsConstructor;
 
-@Service 
-@AllArgsConstructor 
+@Service
 public class FornecedorServiceImpl implements FornecedorService {
     private final FornecedorRepository repository;
+
+    public FornecedorServiceImpl(FornecedorRepository repository) {
+        this.repository = repository;
+    }
 
     @Override
     public List<Fornecedor> listarTodos() {
@@ -27,19 +29,20 @@ public class FornecedorServiceImpl implements FornecedorService {
     }
 
     @Override
-    public Fornecedor pesquisar(String razaoSocial) {
-        Fornecedor fr = repository.pesquisar(razaoSocial);
-        return fr;
+    public List<Fornecedor> pesquisar(String razaoSocial) {
+        return repository.pesquisar(razaoSocial);
     }
 
     @Override
     public void deletar(Integer id) {
+        if (repository.contarNotasPorFornecedor(id) > 0) {
+            throw new IllegalStateException("Não é possível excluir o fornecedor pois existem notas fiscais vinculadas a ele.");
+        }
         repository.deletar(id);
     }
 
     @Override
     public void atualizar(Integer id, AtualizarFornecedorDTO dto) {
-       repository.atualizar(id, dto);
+        repository.atualizar(id, dto);
     }
-    
 }

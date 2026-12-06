@@ -66,8 +66,8 @@ public class NotaFiscalController {
         description = "Busca uma nota fiscal pela sua numeração."
     )
     @GetMapping("/pesquisar/{numero}")
-    public ResponseEntity<NotaFiscal> pesquisar(@PathVariable Integer numero) {
-        NotaFiscal nf = service.pesquisar(numero);
+    public ResponseEntity<List<NotaFiscal>> pesquisar(@PathVariable Integer numero) {
+        List<NotaFiscal> nf = service.pesquisar(numero);
         return ResponseEntity.ok(nf);
     }
 

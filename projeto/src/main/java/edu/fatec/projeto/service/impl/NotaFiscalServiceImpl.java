@@ -1,6 +1,5 @@
 package edu.fatec.projeto.service.impl;
 
-import java.sql.SQLException;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -31,8 +30,8 @@ public class NotaFiscalServiceImpl implements NotaFiscalService{
     }
 
     @Override
-    public NotaFiscal pesquisar(Integer numero) {
-        NotaFiscal nf = repository.pesquisar(numero);
+    public List<NotaFiscal> pesquisar(Integer numero) {
+        List<NotaFiscal> nf = repository.pesquisar(numero);
         return nf;
     }
 

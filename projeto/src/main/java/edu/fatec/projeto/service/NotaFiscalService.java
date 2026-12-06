@@ -10,7 +10,7 @@ import edu.fatec.projeto.model.NotaFiscal;
 public interface NotaFiscalService {
     List<NotaFiscal> listarTodos();
     void cadastrar(CadastrarNotaFiscalDTO dto);
-    NotaFiscal pesquisar(Integer numero);
+    List<NotaFiscal> pesquisar(Integer numero);
     void deletar(DeletarNotaFiscalDTO dto);
     void atualizar(Integer id, AtualizarNotaFiscalDTO dto);
 }

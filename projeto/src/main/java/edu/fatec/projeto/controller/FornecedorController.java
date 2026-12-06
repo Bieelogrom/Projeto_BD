@@ -63,8 +63,8 @@ public class FornecedorController {
         description = "Busca um fornecedor pela sua razão social (ou parte dela)."
     )
     @GetMapping("/pesquisar/{razaoSocial}")
-    public ResponseEntity<Fornecedor> pesquisar(@PathVariable String razaoSocial) {
-        Fornecedor fr = service.pesquisar(razaoSocial);
+    public ResponseEntity<List<Fornecedor>> pesquisar(@PathVariable String razaoSocial) {
+        List<Fornecedor> fr = service.pesquisar(razaoSocial);
         return ResponseEntity.ok(fr);
     }
 
