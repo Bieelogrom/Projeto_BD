@@ -36,6 +36,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 public class NotaFiscalController {
     private final NotaFiscalService service;
 
+    @Operation(
+        summary = "Listar todas as notas fiscais",
+        description = "Lista todas as notas fiscais cadastradas."
+    )
     @GetMapping("/listar-todas")
     public ResponseEntity<List<NotaFiscal>> listarTodasNotasFiscais() {
         return ResponseEntity.ok(service.listarTodos());
@@ -69,7 +73,7 @@ public class NotaFiscalController {
 
     @Operation(
         summary = "Deletar nota fiscal pelo número dela e seu fornecedor",
-        description = "Dela uma nota fiscal pela sua numeração e seu fornecedor."
+        description = "Deleta uma nota fiscal pela sua numeração e seu fornecedor."
     )
     @DeleteMapping("/deletar")
     public ResponseEntity<Void> deletarNotaFiscal(@Valid @RequestBody DeletarNotaFiscalDTO dto){
@@ -77,6 +81,10 @@ public class NotaFiscalController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 
+    @Operation(
+        summary = "Atualizar a nota fiscal",
+        description = "Faz atualização de uma nota fiscal e suas valores."
+    )
     @PutMapping("/atualizar/{id}")
     public ResponseEntity<Void> atualizarNotaFiscal(@PathVariable Integer id, @RequestBody AtualizarNotaFiscalDTO dto) {
         service.atualizar(id, dto);
